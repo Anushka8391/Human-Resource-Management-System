@@ -15,7 +15,7 @@ A basic full-stack HRMS with role-based access.
 - Leave management (Apply/Approve/Reject)
 - Dashboard summaries (Employees, Leaves, Attendance)
 - Responsive UI
-- Security hardening (Helmet, login rate limit, stricter CORS)
+- Helmet headers, login rate limit, CORS allowlist
 - Centralized request validation
 - Pagination/filter support for listing APIs
 
@@ -41,14 +41,31 @@ Backend runs on: `http://localhost:5000`
 
 Frontend runs on: `http://localhost:3000`
 
-## Default Admin
-Admin user is auto-seeded at backend startup from env values:
-- `ADMIN_EMAIL`
-- `ADMIN_PASSWORD`
+## First Admin
+On startup the backend creates one admin from `ADMIN_EMAIL` and `ADMIN_PASSWORD`
+if no user with that email exists. There is no default password, and a password
+shorter than 12 characters is refused.
 
-Default values in sample env:
-- `admin@hrms.com`
-- `admin123`
+## Tests
+```bash
+cd backend
+npm test
+```
+The tests cover CORS, login input checks, literal search matching and the admin
+password rule. They do not need a database.
+
+## Known Limitations
+- Attendance dates use the server's time zone (UTC on Vercel), so a mark made
+  before 05:30 IST is recorded on the previous day.
+- The login rate limit is kept in memory, so it is per server instance.
+- Tokens are stored in `localStorage`.
+- The frontend uses Create React App, and the backend uses Mongoose 8; both have
+  dependency advisories that need a major upgrade to clear.
+
+## Credits
+The initial codebase was committed by
+[Srivans7](https://github.com/Srivans7) (commit `fa935ed`). This repository
+continues from that work.
 
 ## Vercel Deployment (Frontend + Backend)
 
@@ -83,6 +100,9 @@ Deploy frontend and backend as two separate Vercel projects.
    - Example: `https://hrms-frontend.vercel.app,http://localhost:3000`
 3. Redeploy backend.
 
+Only listed origins are accepted (no `*.vercel.app` wildcard), so preview
+deployments on other URLs must be added to `ALLOWED_ORIGINS`.
+
 ### 4) Authentication and First Login
 - There is no public signup route by design.
 - First admin is auto-created from backend env (`ADMIN_EMAIL` / `ADMIN_PASSWORD`).
@@ -115,7 +135,3 @@ Response shape for list APIs:
    }
 }
 ```
-# Admin access
-
-admin mail = admin@hrms.com
-admin pass = admin123

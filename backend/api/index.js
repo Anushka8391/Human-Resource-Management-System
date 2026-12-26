@@ -18,6 +18,7 @@ module.exports = async (req, res) => {
     await bootstrapPromise;
     return app(req, res);
   } catch (error) {
+    bootstrapPromise = undefined; // retry on the next request
     console.error("Backend bootstrap failed:", error);
     return res.status(500).json({ message: "Server startup failed" });
   }

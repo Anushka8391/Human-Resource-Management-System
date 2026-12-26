@@ -2,15 +2,11 @@ import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-const isDevelopment = process.env.NODE_ENV !== "production";
-const defaultAdminEmail = isDevelopment ? "admin@hrms.com" : "";
-const defaultAdminPassword = isDevelopment ? "admin123" : "";
-
 const LoginPage = () => {
   const { login, isAuthenticated } = useAuth();
   const [role, setRole] = useState("admin");
-  const [email, setEmail] = useState(defaultAdminEmail);
-  const [password, setPassword] = useState(defaultAdminPassword);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -21,12 +17,6 @@ const LoginPage = () => {
   const selectRole = (nextRole) => {
     setRole(nextRole);
     setError("");
-
-    if (nextRole === "admin") {
-      setEmail(defaultAdminEmail);
-      setPassword(defaultAdminPassword);
-      return;
-    }
 
     setEmail("");
     setPassword("");
@@ -102,12 +92,6 @@ const LoginPage = () => {
         </form>
 
         <div className="login-helper">
-          {isDevelopment && (
-            <>
-              <strong>Default Admin:</strong> admin@hrms.com / admin123
-              <br />
-            </>
-          )}
           <strong>Employee:</strong> use credentials created by admin from Employee Management
         </div>
       </div>

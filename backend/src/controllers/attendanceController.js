@@ -1,3 +1,4 @@
+const { sendServerError } = require("../utils/sendServerError");
 const Attendance = require("../models/Attendance");
 const Employee = require("../models/Employee");
 const { parsePagination, buildPaginationMeta } = require("../utils/pagination");
@@ -48,7 +49,7 @@ const markAttendance = async (req, res) => {
 
     return res.json({ message: "Attendance marked", attendance });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to mark attendance", error: error.message });
+    return sendServerError(res, "Failed to mark attendance", error);
   }
 };
 

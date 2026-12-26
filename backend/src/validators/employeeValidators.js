@@ -33,7 +33,10 @@ const employeeListValidation = [
     .optional()
     .isInt({ min: 1, max: 100 })
     .withMessage("limit must be between 1 and 100"),
-  query("search").optional().trim(),
+  query("search")
+    .optional()
+    .custom((value) => typeof value === "string" && value.length <= 100)
+    .withMessage("search must be text of at most 100 characters"),
   query("sortBy").optional().isIn(["createdAt", "joiningDate", "employeeId"]).withMessage("Invalid sortBy"),
   query("sortOrder").optional().isIn(["asc", "desc"]).withMessage("sortOrder must be asc or desc"),
 ];

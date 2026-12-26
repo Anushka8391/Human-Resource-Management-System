@@ -1,3 +1,4 @@
+const { sendServerError } = require("../utils/sendServerError");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
@@ -34,6 +35,10 @@ const buildAuthResponse = async (user) => {
   };
 };
 
+// Refuse to create an administrator with a short or published password.
+const isWeakPassword = (password) =>
+  password.length < 12 || /^(admin|password|changeme|replace)/i.test(password);
+
 const seedAdmin = async () => {
   const adminEmail = process.env.ADMIN_EMAIL;
   const adminPassword = process.env.ADMIN_PASSWORD;
@@ -44,6 +49,11 @@ const seedAdmin = async () => {
 
   const existingAdmin = await User.findOne({ email: adminEmail.toLowerCase() });
   if (existingAdmin) {
+    return;
+  }
+
+  if (isWeakPassword(adminPassword)) {
+    console.warn("Admin not created: set ADMIN_PASSWORD to a unique value of at least 12 characters.");
     return;
   }
 
@@ -81,7 +91,7 @@ const login = async (req, res) => {
 
     return res.json(await buildAuthResponse(user));
   } catch (error) {
-    return res.status(500).json({ message: "Login failed", error: error.message });
+    return sendServerError(res, "Login failed", error);
   }
 };
 

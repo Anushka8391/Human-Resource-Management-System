@@ -1,3 +1,4 @@
+const { sendServerError } = require("../utils/sendServerError");
 const Leave = require("../models/Leave");
 const Employee = require("../models/Employee");
 const Attendance = require("../models/Attendance");
@@ -70,7 +71,7 @@ const applyLeave = async (req, res) => {
 
     return res.status(201).json({ message: "Leave request submitted", leave });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to apply leave", error: error.message });
+    return sendServerError(res, "Failed to apply leave", error);
   }
 };
 
@@ -167,7 +168,7 @@ const reviewLeave = async (req, res) => {
 
     return res.json({ message: `Leave ${status}`, leave: updatedLeave });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to review leave", error: error.message });
+    return sendServerError(res, "Failed to review leave", error);
   }
 };
 

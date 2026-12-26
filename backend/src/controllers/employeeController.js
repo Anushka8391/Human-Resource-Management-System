@@ -1,6 +1,8 @@
+const { sendServerError } = require("../utils/sendServerError");
 const bcrypt = require("bcryptjs");
 const Employee = require("../models/Employee");
 const User = require("../models/User");
+const { escapeRegex } = require("../utils/escapeRegex");
 const { parsePagination, buildPaginationMeta } = require("../utils/pagination");
 
 const addEmployee = async (req, res) => {
@@ -31,21 +33,28 @@ const addEmployee = async (req, res) => {
       role: "employee",
     });
 
-    const employee = await Employee.create({
-      user: user._id,
-      employeeId,
-      department,
-      designation,
-      phone,
-      joiningDate,
-    });
+    let employee;
+    try {
+      employee = await Employee.create({
+        user: user._id,
+        employeeId,
+        department,
+        designation,
+        phone,
+        joiningDate,
+      });
+    } catch (error) {
+      // Do not leave a login behind without an employee record.
+      await User.findByIdAndDelete(user._id);
+      throw error;
+    }
 
     return res.status(201).json({
       message: "Employee added successfully",
       employee,
     });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to add employee", error: error.message });
+    return sendServerError(res, "Failed to add employee", error);
   }
 };
 
@@ -59,7 +68,7 @@ const listEmployees = async (req, res) => {
     const filter = {};
 
     if (search) {
-      const searchRegex = new RegExp(search, "i");
+      const searchRegex = new RegExp(escapeRegex(search), "i");
       const matchedUsers = await User.find({
         $or: [{ name: searchRegex }, { email: searchRegex }],
       }).select("_id");
@@ -146,7 +155,7 @@ const updateEmployee = async (req, res) => {
       employee: updatedEmployee,
     });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to update employee", error: error.message });
+    return sendServerError(res, "Failed to update employee", error);
   }
 };
 
@@ -164,7 +173,7 @@ const deleteEmployee = async (req, res) => {
 
     return res.json({ message: "Employee deleted successfully" });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to delete employee", error: error.message });
+    return sendServerError(res, "Failed to delete employee", error);
   }
 };
 

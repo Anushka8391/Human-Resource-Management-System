@@ -13,8 +13,8 @@ const attendanceListValidation = [
   query("toDate").optional().isISO8601().withMessage("toDate must be valid"),
   query("status")
     .optional()
-    .isIn(["present", "absent", "half-day"])
-    .withMessage("status must be present, absent or half-day"),
+    .isIn(["present", "absent", "half-day", "leave"])
+    .withMessage("status must be present, absent, half-day or leave"),
   query("page").optional().isInt({ min: 1 }).withMessage("page must be at least 1"),
   query("limit")
     .optional()
